@@ -381,6 +381,12 @@ export async function deletePedido(req, res) {
     }
 
     await transacao(async (client) => {
+      // Pedido que veio de cotação: a cotação aponta pra ele e o banco não deixa
+      // apagar com essa referência viva. Solta o vínculo e marca a cotação como perdida.
+      await client.query(
+        "UPDATE cotacoes SET pedido_id = NULL, status = 'perdida' WHERE pedido_id = $1",
+        [id]
+      );
       await client.query('DELETE FROM pedido_itens WHERE pedido_id = $1', [id]);
       await client.query('DELETE FROM pedido_chopeiras WHERE pedido_id = $1', [id]);
       await client.query('DELETE FROM pedidos WHERE id = $1', [id]);
