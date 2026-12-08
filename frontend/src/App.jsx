@@ -196,6 +196,7 @@ export default function App() {
         <EditarPedido
           pedido={editando}
           orders={orders}
+          ehAdmin={ehAdmin}
           onSalvo={handleSalvarEdicao}
           onFechar={() => setEditando(null)}
         />

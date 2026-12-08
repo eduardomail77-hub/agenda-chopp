@@ -59,6 +59,7 @@ export default function FormPedido({
   onCancel,
   textoBotao = 'Salvar como pendente',
   padrao = null,
+  textoCancelar = 'Cancelar',
 }) {
   const editando = Boolean(pedido);
 
@@ -484,7 +485,7 @@ export default function FormPedido({
         </div>
         {onCancel && (
           <button type="button" className="btn-sair" onClick={onCancel}>
-            Cancelar
+            {textoCancelar}
           </button>
         )}
         <button type="button" className="save" disabled={!valido || saving} onClick={handleSave}>

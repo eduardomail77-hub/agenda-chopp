@@ -1,8 +1,11 @@
-import { useEffect } from 'react';
-import { updatePedido } from '../services/api';
+import { useEffect, useState } from 'react';
+import { updatePedido, deletePedido } from '../services/api';
 import FormPedido from './FormPedido';
 
-export default function EditarPedido({ pedido, orders, onSalvo, onFechar }) {
+export default function EditarPedido({ pedido, orders, ehAdmin, onSalvo, onFechar }) {
+  const [cancelando, setCancelando] = useState(false);
+  const [erro, setErro] = useState(null);
+
   // Esc fecha, e a página atrás não rola junto com o modal
   useEffect(() => {
     const aoTeclar = (e) => e.key === 'Escape' && onFechar();
@@ -19,6 +22,26 @@ export default function EditarPedido({ pedido, orders, onSalvo, onFechar }) {
     onSalvo(salvo);
   }
 
+  /** Apaga o pedido, libera as chopeiras e tira os eventos do Google Agenda. */
+  async function cancelarPedido() {
+    const ok = confirm(
+      `Cancelar o pedido de ${pedido.cliente}?\n\n` +
+        'Ele sai da agenda, as chopeiras ficam livres e os eventos somem do Google Agenda. ' +
+        'Não dá para desfazer.'
+    );
+    if (!ok) return;
+
+    setCancelando(true);
+    setErro(null);
+    try {
+      await deletePedido(pedido.id);
+      onSalvo({ aviso: null });
+    } catch (e) {
+      setErro(`Não consegui cancelar: ${e.message}`);
+      setCancelando(false);
+    }
+  }
+
   return (
     <div className="modalFundo" onClick={onFechar}>
       <div className="modalCaixa" onClick={(e) => e.stopPropagation()}>
@@ -31,16 +54,31 @@ export default function EditarPedido({ pedido, orders, onSalvo, onFechar }) {
                 ' · já confirmado, salvar atualiza os eventos no Google Agenda'}
             </p>
           </div>
-          <button className="modalFechar" onClick={onFechar} title="Fechar">
-            ✕
-          </button>
+          <div style={{ display: 'flex', gap: '8px', alignItems: 'center' }}>
+            {ehAdmin && (
+              <button
+                type="button"
+                className="btn-cancelar-pedido"
+                onClick={cancelarPedido}
+                disabled={cancelando}
+              >
+                {cancelando ? 'Cancelando...' : 'Cancelar pedido'}
+              </button>
+            )}
+            <button className="modalFechar" onClick={onFechar} title="Fechar">
+              ✕
+            </button>
+          </div>
         </div>
+
+        {erro && <div className="error" style={{ margin: '16px 24px 0' }}>{erro}</div>}
 
         <FormPedido
           pedido={pedido}
           orders={orders}
           onSubmit={handleSubmit}
           onCancel={onFechar}
+          textoCancelar="Fechar sem salvar"
           textoBotao="Salvar alterações"
         />
       </div>

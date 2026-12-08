@@ -1657,3 +1657,16 @@ button.editar:hover {
     width: 100%;
   }
 }
+
+.btn-cancelar-pedido {
+  background: var(--error-bg);
+  border: 1px solid var(--error-border);
+  color: var(--error);
+  padding: 7px 12px;
+  border-radius: 8px;
+  cursor: pointer;
+  font-size: 12px;
+  font-weight: 600;
+  white-space: nowrap;
+}
+.btn-cancelar-pedido:disabled { opacity: 0.6; cursor: wait; }
